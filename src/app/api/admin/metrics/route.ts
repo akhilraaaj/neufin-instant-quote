@@ -1,6 +1,6 @@
 // Admin page data, read live from the database.
 import { pool } from "@/lib/db";
-import { ok } from "@/lib/http";
+import { ok, toInr } from "@/lib/http";
 
 export const dynamic = "force-dynamic";
 
@@ -28,10 +28,19 @@ export async function GET() {
   const consents = (
     await pool.query(`
       SELECT c.id, c.status, c.expires_at, c.granted_at, s.company_name, s.consumer_no,
-             CASE WHEN c.status = 'active' AND c.expires_at <= now() THEN 'expired' ELSE c.status END AS shown_status
-      FROM consents c JOIN sites s ON s.id = c.site_id
+             CASE WHEN c.status = 'active' AND c.expires_at <= now() THEN 'expired' ELSE c.status END AS shown_status,
+             q.savings_paise, q.current_cost_paise, t.reference AS request_reference
+      FROM consents c
+      JOIN sites s ON s.id = c.site_id
+      LEFT JOIN quotes q ON q.consent_id = c.id
+      LEFT JOIN transactions t ON t.quote_id = q.id AND t.status = 'requested'
       ORDER BY c.granted_at DESC LIMIT 50`)
-  ).rows;
+  ).rows.map(({ savings_paise, current_cost_paise, ...c }) => ({
+    ...c,
+    // What the consent led to: a request, a quote nobody acted on, or nothing.
+    quoteSavingsInr: savings_paise == null ? null : toInr(savings_paise),
+    quoteSavingsPct: savings_paise == null ? null : Math.round((Number(savings_paise) / Number(current_cost_paise)) * 1000) / 10,
+  }));
 
   const quotes = Number(totals.quotes);
   const tx = Number(totals.transactions);

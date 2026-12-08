@@ -1,6 +1,7 @@
 // The savings calculation. Pure function: same input -> same output, no database.
 //
 // Estimated savings = supply share x (Tata Power base variable tariff - Neufin delivered price) x annual kVAh
+// Annual kVAh = the sum of exactly 12 monthly consumption records (PRD).
 // Both rates in ₹/kVAh. Demand charges, ToD, FAC, rebates and taxes are excluded on BOTH sides.
 
 export type MonthlyUsage = { month: string; kvah: number };
@@ -15,7 +16,6 @@ export type QuoteInput = {
 export type QuoteResult = {
   annualKvah: number;
   monthsProvided: number;
-  annualised: boolean;
   currentCostInr: number;
   neufinCostInr: number;
   savingsInr: number;
@@ -25,7 +25,7 @@ export type QuoteResult = {
 
 export function calculateQuote(input: QuoteInput): QuoteResult {
   const { months, tataPowerRate, neufinRate, supplyShare } = input;
-  if (months.length === 0) throw new Error("No consumption records");
+  if (months.length !== 12) throw new Error(`Need 12 monthly consumption records, got ${months.length}`);
   if (supplyShare < 0 || supplyShare > 1) throw new Error("Supply share must be between 0 and 1");
 
   // Blended rate per kVAh once Neufin supplies its share
@@ -38,10 +38,7 @@ export function calculateQuote(input: QuoteInput): QuoteResult {
     neufinInr: m.kvah * blendedRate,
   }));
 
-  // Missing months: scale the available months up to a full year
-  const provided = months.reduce((sum, m) => sum + m.kvah, 0);
-  const annualised = months.length < 12;
-  const annualKvah = annualised ? (provided / months.length) * 12 : provided;
+  const annualKvah = months.reduce((sum, m) => sum + m.kvah, 0);
 
   const currentCostInr = annualKvah * tataPowerRate;
   const neufinCostInr = annualKvah * blendedRate;
@@ -50,7 +47,6 @@ export function calculateQuote(input: QuoteInput): QuoteResult {
   return {
     annualKvah: round(annualKvah, 2),
     monthsProvided: months.length,
-    annualised,
     currentCostInr: round(currentCostInr, 2),
     neufinCostInr: round(neufinCostInr, 2),
     savingsInr: round(savingsInr, 2),

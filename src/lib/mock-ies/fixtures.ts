@@ -19,9 +19,8 @@ const MONTHS = [
 // Gentle seasonal shape so the monthly chart isn't flat
 const SEASON = [0.94, 0.96, 0.97, 1.03, 1.08, 1.1, 1.0, 0.95, 0.96, 1.0, 1.02, 0.99];
 
-function history(avgKvah: number, contractKva: number, skip?: string) {
-  return MONTHS.filter((m) => m !== skip).map((month) => {
-    const i = MONTHS.indexOf(month);
+function history(avgKvah: number, contractKva: number) {
+  return MONTHS.map((month, i) => {
     return {
       month,
       kvah: Math.round(avgKvah * SEASON[i]),
@@ -79,7 +78,7 @@ export const UTILITY_RECORDS: UtilityRecord[] = [
     contractDemandKva: 800,
     meterId: "MTR-TPM-88903",
     registeredMobile: "+91 96XXX XX903",
-    months: history(260_000, 800, "2026-07"), // one month missing -> quote annualises
+    months: history(260_000, 800),
   },
 ];
 

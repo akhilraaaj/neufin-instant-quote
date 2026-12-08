@@ -56,6 +56,10 @@ export async function POST(req: Request) {
   const digest = creds.find((c) => c.type === "meter_digest")!.payload;
   const months: { month: string; kvah: number; billedDemandKva: number }[] = digest.data.months;
 
+  if (months.length !== 12) {
+    return fail(422, `The Meter Digest has ${months.length} billing cycles. A quote needs all 12.`, { checks });
+  }
+
   // 2. Store the verified usage
   for (const m of months) {
     await pool.query(
@@ -101,7 +105,6 @@ export async function POST(req: Request) {
     neufinRate: NEUFIN_PLAN.deliveredPricePerKvah,
     supplyShare: NEUFIN_PLAN.supplyShare,
     monthsProvided: q.monthsProvided,
-    annualised: q.annualised,
     exclusions: EXCLUSIONS,
     companyName: passport.data.companyName,
     consumerNo: consent.consumer_no,
