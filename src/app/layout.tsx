@@ -11,7 +11,7 @@ const geist = Geist({ subsets: ["latin"], variable: "--font-sans" });
 const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono" });
 
 export const metadata: Metadata = {
-  title: "Neufin Instant Quote (prototype)",
+  title: "Neufin Instant Quote",
   description: "Share verified IES electricity credentials, get an indicative savings quote, request a Neufin plan.",
 };
 
