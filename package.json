@@ -1,0 +1,30 @@
+{
+  "name": "neufin-instant-quote",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Neufin Instant Quote: consented IES credential sharing -> indicative savings quote -> procurement request (prototype, IES mocked)",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "db:setup": "tsx scripts/db-setup.ts",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@neon/config": "^1.14.18",
+    "@neon/env": "^2.1.21",
+    "next": "^15.5.29",
+    "pg": "^8.23.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  }
+}
