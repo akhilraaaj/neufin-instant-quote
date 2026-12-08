@@ -85,7 +85,7 @@ export async function POST(req: Request) {
   if (avgMonthly < NEUFIN_PLAN.minMonthlyUnits) {
     return fail(
       422,
-      `Average use is ${Math.round(avgMonthly).toLocaleString("en-IN")} units a month. This plan starts at ${NEUFIN_PLAN.minMonthlyUnits.toLocaleString("en-IN")}.`,
+      `Average use is ${Math.round(avgMonthly).toLocaleString("en-IN")} kVAh a month. This plan starts at ${NEUFIN_PLAN.minMonthlyUnits.toLocaleString("en-IN")} units (kVAh) a month.`,
       { checks },
     );
   }

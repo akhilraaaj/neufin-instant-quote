@@ -107,7 +107,8 @@ export function AdminDetailSheet({ target, onClose, onRevoke }: { target: Detail
                     <span className="font-display text-5xl leading-none ink-accent tnum">{inr(detail.quote.savingsInr)}</span>
                     <span className="rounded-full ink-chip px-2 py-0.5 text-xs font-medium ink-accent">−{detail.quote.savingsPct}%</span>
                   </div>
-                  <div className="mt-4 grid grid-cols-2 gap-4 border-t ink-line pt-3 text-xs">
+                  <div className="mt-3 text-[11px] ink-muted">Variable charges only (energy + wheeling). Not a full bill.</div>
+                  <div className="mt-3 grid grid-cols-2 gap-4 border-t ink-line pt-3 text-xs">
                     <div><div className="ink-muted">Tata Power today</div><div className="mt-0.5 font-mono text-sm tnum">{inr(detail.quote.currentCostInr)}</div></div>
                     <div><div className="ink-muted">With {detail.quote.assumptions.planName}</div><div className="mt-0.5 font-mono text-sm tnum">{inr(detail.quote.neufinCostInr)}</div></div>
                   </div>

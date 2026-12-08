@@ -2,7 +2,7 @@
 // Today it calls the mock issuer and wallet. A live integration would replace this file's
 // internals (plus onboarding and credential-format work), not the screens or the database.
 import { MOCK_OTP } from "./mock-ies/fixtures";
-import { issuerPublicKey, ISSUER_ID, registryLookup } from "./mock-ies/issuer";
+import { getIssuerPublicKey, ISSUER_ID, registryLookup } from "./mock-ies/issuer";
 import { presentCredentials } from "./mock-ies/wallet";
 
 export const ies = {
@@ -28,5 +28,5 @@ export const ies = {
     return presentCredentials(consumerNo, scope);
   },
 
-  trustedIssuer: { id: ISSUER_ID, publicKey: issuerPublicKey },
+  trustedIssuer: { id: ISSUER_ID, get publicKey() { return getIssuerPublicKey(); } },
 };

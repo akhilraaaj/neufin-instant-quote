@@ -17,8 +17,10 @@ export const NEUFIN_PLAN = {
   // Share of the site's annual consumption Neufin supplies. Savings are counted only on this share.
   supplyShare: 0.6,
   eligibleCategories: ["HT-I"],
-  // Neufin's site: "Plans starting from just 10,000 units per month"
-  minMonthlyUnits: 10_000,
+  // Neufin's site: "Plans starting from just 10,000 units per month".
+  // ASSUMPTION: "units" read as kVAh, because Tata Power bills HT consumers in kVAh, so a unit on an
+  // HT bill is a kVAh. Compared against the average of the 12 verified monthly kVAh records.
+  minMonthlyUnits: 10_000, // kVAh / month
 };
 
 export const CONSENT = {

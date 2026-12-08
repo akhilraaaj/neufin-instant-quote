@@ -6,11 +6,22 @@ import { UTILITY_RECORDS, type UtilityRecord } from "./fixtures";
 
 export const ISSUER_ID = "did:mock:tata-power-mumbai";
 
-const DEFAULT_SEED = "4e657566696e2d6d6f636b2d6965732d6973737565722d736565642d32303236";
-const { privateKey, publicKey } = keyPairFromSeed(process.env.MOCK_IES_ISSUER_SEED ?? DEFAULT_SEED);
+// The key comes only from the environment: no seed is committed. Loaded on first use so a
+// missing value fails with a clear message at request time, not during `next build`.
+let keys: ReturnType<typeof keyPairFromSeed> | undefined;
+function issuerKeys() {
+  if (!keys) {
+    const seed = process.env.MOCK_IES_ISSUER_SEED?.trim();
+    if (!seed || !/^[0-9a-f]{64}$/i.test(seed)) {
+      throw new Error("MOCK_IES_ISSUER_SEED must be set to 32 bytes of hex. Generate one with: openssl rand -hex 32");
+    }
+    keys = keyPairFromSeed(seed);
+  }
+  return keys;
+}
 
 /** Public key Neufin uses to check the issuer's signatures (published, not secret). */
-export const issuerPublicKey = publicKey;
+export const getIssuerPublicKey = () => issuerKeys().publicKey;
 
 export function registryLookup(consumerNo: string): UtilityRecord | undefined {
   return UTILITY_RECORDS.find((r) => r.consumerNo === consumerNo.trim().toUpperCase());
@@ -38,7 +49,7 @@ export function issueCredentials(consumerNo: string, now = new Date()): SignedCr
         meterId: rec.meterId,
       },
     },
-    privateKey,
+    issuerKeys().privateKey,
   );
 
   const digest = signCredential(
@@ -52,7 +63,7 @@ export function issueCredentials(consumerNo: string, now = new Date()): SignedCr
       // Mock assumption: 12 billing cycles of kVAh. Billed demand is a mock billing extension.
       data: { meterId: rec.meterId, unit: "kVAh", months: rec.months },
     },
-    privateKey,
+    issuerKeys().privateKey,
   );
 
   return [passport, digest];

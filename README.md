@@ -17,7 +17,7 @@ You need Node 20+ and Docker (or any local Postgres).
 
 ```bash
 npm install
-cp .env.example .env
+cp .env.example .env          # then set MOCK_IES_ISSUER_SEED (see the file)
 docker compose up -d          # starts Postgres on localhost:5432
 npm run db:setup              # creates the 6 tables
 npm run dev                   # http://localhost:3000
@@ -34,7 +34,7 @@ Admin page: http://localhost:3000/admin
    It prints the host it is using, so you can confirm it's Neon.
 3. **Vercel:** import the GitHub repo → Environment Variables:
    - `DATABASE_URL` = the Neon pooled connection string
-   - `MOCK_IES_ISSUER_SEED` = the value from `.env.example`
+   - `MOCK_IES_ISSUER_SEED` = a fresh value from `openssl rand -hex 32` (the app refuses to start without one)
 4. Deploy, then open the link and run through demo site `TPM-HT-100231` (OTP `123456`).
 
 To start fresh before a demo, run `npm run db:setup` again (it drops and recreates the tables).
@@ -95,7 +95,12 @@ tests/                             unit tests
    - the credential itself hasn't expired
    - the credential's subject is this site's consumer number
 
-Only then is the usage stored and used. The rest of the app talks to IES only through `ies-adapter.ts`, so the boundary
+Only then is the usage stored and used.
+
+The issuer is a **demonstration issuer, not a production trust system**: its key comes from `MOCK_IES_ISSUER_SEED`,
+which you generate per environment (`openssl rand -hex 32`); no seed is committed. Tests generate a random seed on each
+run, so they don't depend on any fixed key. In real IES, the utility holds its own key and Neufin only ever sees
+the published public key. The rest of the app talks to IES only through `ies-adapter.ts`, so the boundary
 is in one place. A live integration would still need participant onboarding and credential-format compatibility.
 
 ### Savings estimate
@@ -109,10 +114,11 @@ Estimated savings = 60% × (Tata Power base variable tariff − Neufin delivered
 | Tata Power HT-I base variable tariff, FY 2026-27 | ₹6.36/kVAh (₹5.67 energy + ₹0.69 wheeling) | MERC MYT Order, Case No. 210 of 2024 (TPC-D), Annexure 3 |
 | Neufin delivered price | ₹5.10/kVAh | **Illustrative assumption**, incl. assumed open-access costs; not a supplier-confirmed price |
 | Neufin supply share | 60% of annual consumption | **Assumption**, configurable in `src/lib/config.ts` |
-| Plan minimum | 10,000 units/month | Neufin website: "Plans starting from just 10,000 units per month" |
+| Plan minimum | 10,000 units/month, read as kVAh | Neufin website: "Plans starting from just 10,000 units per month". **Assumption:** Tata Power bills HT consumers in kVAh, so a "unit" is taken as a kVAh and compared with the average of the 12 verified months |
 | Annual kVAh | Sum of the 12 monthly records; exactly 12 months are required, otherwise no quote | Meter Digest (mock) |
 
-Excluded from both sides, so they cancel: demand charges (₹400/kVA/month, assumed unchanged), time-of-day adjustments,
+**Scope: variable charges only** (energy + wheeling). The quote screen says so above the comparison; it is not a full
+electricity bill. Excluded from both sides, so they cancel: demand charges (₹400/kVA/month, assumed unchanged), time-of-day adjustments,
 FAC, bulk-consumption rebates, duty and taxes. Money is stored in paise as integers.
 
 ### The energy transaction, and why it can't be double counted

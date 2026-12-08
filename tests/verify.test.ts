@@ -1,6 +1,6 @@
 import { generateKeyPairSync } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import { ISSUER_ID, issueCredentials, issuerPublicKey } from "../src/lib/mock-ies/issuer";
+import { ISSUER_ID, issueCredentials, getIssuerPublicKey } from "../src/lib/mock-ies/issuer";
 import { verifyCredential, type ConsentState } from "../src/lib/verify";
 
 const SUBJECT = "TPM-HT-100231";
@@ -10,7 +10,7 @@ const activeConsent: ConsentState = {
   expiresAt: new Date(Date.now() + 30 * 86_400_000),
   scope: ["energy_passport", "meter_digest"],
 };
-const base = { trustedIssuerId: ISSUER_ID, issuerPublicKey, expectedSubject: SUBJECT, consent: activeConsent };
+const base = { trustedIssuerId: ISSUER_ID, issuerPublicKey: getIssuerPublicKey(), expectedSubject: SUBJECT, consent: activeConsent };
 
 describe("verifyCredential", () => {
   it("accepts genuine credentials under active consent", () => {

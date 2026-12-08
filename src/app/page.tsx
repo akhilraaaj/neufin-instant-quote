@@ -691,6 +691,7 @@ function SavingsBand({ quote }: { quote: Quote }) {
           </p>
         </div>
         <div className="flex flex-col gap-4">
+          <p className="text-xs ink-muted">Variable charges only (energy + wheeling), per year. Not a full electricity bill.</p>
           <CompareBar label="Tata Power today" value={inr(quote.currentCostInr)} pct={100} cls="ink-bar-base" />
           <CompareBar label={`With ${quote.assumptions.planName}`} value={inr(quote.neufinCostInr)} pct={ratio * 100} cls="ink-bar-accent" />
         </div>
