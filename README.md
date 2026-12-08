@@ -2,6 +2,9 @@
 
 A working prototype for the Neufin Product Engineer case study.
 
+**Live demo:** https://neufin-instant-quote.vercel.app · try consumer number `TPM-HT-100231`, OTP `123456` ·
+admin at [/admin](https://neufin-instant-quote.vercel.app/admin)
+
 An energy manager at a Tata Power Mumbai HT-I industrial site shares **verified electricity credentials** through a consented
 India Energy Stack (IES) flow, gets an **indicative savings estimate** from their consumption history, and submits a
 **request to proceed** with a Neufin plan. That request is the **energy transaction** this MVP counts.
