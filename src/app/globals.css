@@ -152,7 +152,15 @@
   --ease-enter: cubic-bezier(.22,1,.36,1);
 }
 
-.font-display { font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif; font-weight: 600; letter-spacing: -0.035em; }
+/* Headings and headline figures: the body face, a touch heavier and tighter. Nothing else. */
+.font-display { font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif; font-weight: 600; letter-spacing: -0.03em; }
+/* One accent per step: only the small dot by the step label and the current-step marker. */
+:root {
+  --step-1: #2563eb; --step-2: #7c3aed; --step-3: #ea580c; --step-4: #047857; --step-5: #0f766e; --step-admin: #4338ca;
+}
+.dark {
+  --step-1: #60a5fa; --step-2: #a78bfa; --step-3: #fb923c; --step-4: #34d399; --step-5: #2dd4bf; --step-admin: #a5b4fc;
+}
 .tnum { font-variant-numeric: tabular-nums; }
 
 /* One entrance on load, then the page stands. */

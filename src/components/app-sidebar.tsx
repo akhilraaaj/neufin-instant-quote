@@ -18,8 +18,8 @@ import {
 } from "@/components/ui/sidebar";
 
 const NAV = [
-  { group: "Customer", items: [{ title: "Instant quote", href: "/", icon: Calculator }] },
-  { group: "Neufin team", items: [{ title: "Transactions", href: "/admin", icon: LayoutDashboard }] },
+  { group: "Customer", items: [{ title: "Instant quote", href: "/", icon: Calculator, accent: "var(--step-1)" }] },
+  { group: "Neufin team", items: [{ title: "Transactions", href: "/admin", icon: LayoutDashboard, accent: "var(--step-admin)" }] },
 ];
 
 export function AppSidebar() {
@@ -55,7 +55,7 @@ export function AppSidebar() {
                     render={<Link href={item.href} />}
                     className="h-9 transition-colors data-active:border data-active:border-sidebar-border data-active:bg-sidebar-accent data-active:font-medium data-active:shadow-[0_1px_2px_rgb(0_0_0/0.04)]"
                   >
-                    <item.icon />
+                    <item.icon style={active ? { color: item.accent } : undefined} />
                     <span>{item.title}</span>
                   </SidebarMenuButton>
                   </SidebarMenuItem>

@@ -34,12 +34,13 @@ const CRED: Record<string, { name: string; what: string; color: string }> = {
 };
 const CHECK_NAMES = ["Issuer signature", "Expiry", "Consumer match", "Active consent", "Data scope"];
 const STEPS = ["Check site", "Share data", "Verify", "Quote", "Request"];
-const HEADINGS: Record<Screen, [string, string]> = {
-  1: ["What could your site save?", "Enter a Tata Power HT consumer number. We confirm it with the utility before anything else."],
-  2: ["Share two credentials", "Your IES wallet sends them to Neufin. Nothing else on your account is visible."],
-  3: ["Verify your data", "Your wallet shared these two credentials. Neufin checks each one is genuine and in date before a single number is used."],
-  4: ["Your indicative quote", "Worked out from your own verified meter readings, month by month."],
-  5: ["Request received", "Neufin's team picks it up from here."],
+// [heading, heading end, lead]
+const HEADINGS: Record<Screen, [string, string, string]> = {
+  1: ["What could your site ", "save?", "Enter a Tata Power HT consumer number. We confirm it with the utility before anything else."],
+  2: ["Share two ", "credentials", "Your IES wallet sends them to Neufin. Nothing else on your account is visible."],
+  3: ["Verify your ", "data", "Your wallet shared these two credentials. Neufin checks each one is genuine and in date before a single number is used."],
+  4: ["Your indicative ", "quote", "Worked out from your own verified meter readings, month by month."],
+  5: ["Request ", "received", "Neufin's team picks it up from here."],
 };
 
 async function post(url: string, body: unknown, headers: Record<string, string> = {}) {
@@ -192,9 +193,10 @@ function QuoteFlow({ init, onRestart }: { init: Saved | null; onRestart: () => v
   const viewConflict = () => { if (conflict) { setTxn(conflict); setScreen(5); } };
 
   const viewingExisting = screen === 5 && !!txn && txn.reference === conflict?.reference;
-  const [title, lead] = viewingExisting
-    ? ["Your existing request", "This site already asked to proceed for this supply period. Nothing new was sent."] as [string, string]
+  const [title, accent, lead] = viewingExisting
+    ? ["Your existing ", "request", "This site already asked to proceed for this supply period. Nothing new was sent."] as [string, string, string]
     : HEADINGS[screen];
+  const stepColor = `var(--step-${screen})`;
   const canOpen = (n: number) => n >= 4 && n <= reached && n !== screen && !!quote;
 
   const errorAlert = error && (
@@ -209,17 +211,21 @@ function QuoteFlow({ init, onRestart }: { init: Saved | null; onRestart: () => v
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-8">
       <header key={`${screen}-${title}`} className="flex flex-col gap-5">
         <div className="nf-enter flex items-center gap-3 text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
-          <span className="tnum">Step {screen} of 5</span>
+          <span className="inline-flex items-center gap-2 tnum">
+            <span className="size-1.5 rounded-full" style={{ background: stepColor }} />Step {screen} of 5
+          </span>
           <span className="h-px w-6 bg-border" />
           <span>{STEPS[screen - 1]}</span>
         </div>
-        <div className="nf-enter flex flex-col gap-2" style={{ "--i": 1 } as React.CSSProperties}>
-          <h1 className="font-display text-4xl leading-[1.05] md:text-5xl">{title}</h1>
-          <p className="max-w-xl text-[15px] text-muted-foreground">{lead}</p>
+        <div className="nf-enter flex flex-col gap-3" style={{ "--i": 1 } as React.CSSProperties}>
+          <h1 className="font-display text-[2rem] leading-[1.1] md:text-[2.5rem]">
+            {title}{accent}
+          </h1>
+          <p className="max-w-xl text-[15px] leading-relaxed text-muted-foreground">{lead}</p>
         </div>
         <div className="nf-enter grid grid-cols-5 gap-1.5 lg:hidden" style={{ "--i": 2 } as React.CSSProperties} aria-hidden>
           {STEPS.map((s, i) => (
-            <div key={s} className={cn("h-1 rounded-full", i + 1 < screen ? "bg-success" : i + 1 === screen ? "bg-foreground" : "bg-border")} />
+            <div key={s} className={cn("h-1 rounded-full", i + 1 < screen ? "bg-success" : i + 1 === screen ? "" : "bg-border")} style={i + 1 === screen ? { background: stepColor } : undefined} />
           ))}
         </div>
       </header>
@@ -538,7 +544,8 @@ function QuoteFlow({ init, onRestart }: { init: Saved | null; onRestart: () => v
                       className={cn("relative flex w-full items-center gap-3 rounded-lg px-2 py-1.5 text-left transition-colors", open && "hover:bg-muted", current && "bg-muted")}>
                       <span className={cn("z-10 flex size-[18px] shrink-0 items-center justify-center rounded-full border bg-background text-[10px] tnum transition-colors",
                         done && !current && "border-success bg-success text-white",
-                        current && "border-foreground bg-foreground text-background")}>
+                        current && "border-transparent text-white")}
+                        style={current ? { background: `var(--step-${n})` } : undefined}>
                         {done && !current ? <Check className="size-2.5" strokeWidth={3} /> : n}
                       </span>
                       <span className={cn(n > reached && "text-muted-foreground", current && "font-medium")}>{s}</span>

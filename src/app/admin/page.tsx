@@ -54,7 +54,7 @@ export default function Admin() {
           <div className="nf-enter flex items-center gap-3 text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
             <span className="inline-flex items-center gap-1.5"><span className="size-1.5 rounded-full bg-success" />Live from the database</span>
           </div>
-          <h1 className="nf-enter font-display text-4xl leading-[1.05] md:text-5xl" style={{ "--i": 1 } as React.CSSProperties}>Energy transactions</h1>
+          <h1 className="nf-enter font-display text-[2rem] leading-[1.1] md:text-[2.5rem]" style={{ "--i": 1 } as React.CSSProperties}>Energy transactions</h1>
         </div>
         <Button variant="outline" onClick={load} disabled={loading} className="nf-enter" style={{ "--i": 2 } as React.CSSProperties}>
           <RefreshCw className={cn(loading && "animate-spin")} />Refresh
