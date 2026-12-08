@@ -30,7 +30,7 @@ const DEMO_SITES = [
 ];
 const CRED: Record<string, { name: string; what: string; color: string }> = {
   energy_passport: { name: "Energy Passport", what: "Connection, tariff, contract demand", color: "bg-[#064e3b]" },
-  meter_digest: { name: "Meter Digest", what: "12 billing cycles of kVAh", color: "bg-[#1e3a8a]" },
+  meter_digest: { name: "Meter Digest", what: "12 billing cycles of kWh and kVAh", color: "bg-[#1e3a8a]" },
 };
 const CHECK_NAMES = ["Issuer signature", "Expiry", "Consumer match", "Active consent", "Data scope"];
 const STEPS = ["Check site", "Share data", "Verify", "Quote", "Request"];

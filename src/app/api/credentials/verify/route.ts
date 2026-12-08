@@ -5,6 +5,7 @@ import type { SignedCredential } from "@/lib/credentials";
 import { pool } from "@/lib/db";
 import { fail, ok, toPaise } from "@/lib/http";
 import { ies } from "@/lib/ies-adapter";
+import { checkPlanEligibility } from "@/lib/eligibility";
 import { calculateQuote } from "@/lib/quote";
 import { formatQuote } from "@/lib/quote-format";
 import { verifyCredential } from "@/lib/verify";
@@ -54,7 +55,7 @@ export async function POST(req: Request) {
 
   const passport = creds.find((c) => c.type === "energy_passport")!.payload;
   const digest = creds.find((c) => c.type === "meter_digest")!.payload;
-  const months: { month: string; kvah: number; billedDemandKva: number }[] = digest.data.months;
+  const months: { month: string; kwh: number; kvah: number; billedDemandKva: number }[] = digest.data.months;
 
   if (months.length !== 12) {
     return fail(422, `The Meter Digest has ${months.length} billing cycles. A quote needs all 12.`, { checks });
@@ -77,20 +78,11 @@ export async function POST(req: Request) {
     );
   }
 
-  // 3. Plan eligibility from VERIFIED data
-  if (!NEUFIN_PLAN.eligibleCategories.includes(passport.data.tariffCategory)) {
-    return fail(422, "This site's tariff category isn't covered by the plan", { checks });
-  }
-  const avgMonthly = months.reduce((s, m) => s + m.kvah, 0) / months.length;
-  if (avgMonthly < NEUFIN_PLAN.minMonthlyUnits) {
-    return fail(
-      422,
-      `Average use is ${Math.round(avgMonthly).toLocaleString("en-IN")} kVAh a month. This plan starts at ${NEUFIN_PLAN.minMonthlyUnits.toLocaleString("en-IN")} units (kVAh) a month.`,
-      { checks },
-    );
-  }
+  // 3. Plan eligibility from VERIFIED data: tariff category, then average monthly kWh
+  const eligibility = checkPlanEligibility({ tariffCategory: passport.data.tariffCategory, months });
+  if (!eligibility.ok) return fail(422, eligibility.reason, { checks });
 
-  // 4. Calculate and save the quote
+  // 4. Calculate and save the quote (priced in kVAh, as Tata Power bills HT-I)
   const q = calculateQuote({
     months,
     tataPowerRate: TATA_POWER_HT_I.baseVariablePerKvah,

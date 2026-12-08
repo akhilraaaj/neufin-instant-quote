@@ -21,7 +21,7 @@ cp .env.example .env          # then set MOCK_IES_ISSUER_SEED (see the file)
 docker compose up -d          # starts Postgres on localhost:5432
 npm run db:setup              # creates the 6 tables
 npm run dev                   # http://localhost:3000
-npm test                      # 12 unit tests (quote math + credential checks)
+npm test                      # 16 unit tests (quote math, eligibility, credential checks)
 ```
 
 Admin page: http://localhost:3000/admin
@@ -48,7 +48,7 @@ The mock OTP is **123456**.
 | `TPM-HT-100231` | Eligible HT-I factory, full flow |
 | `TPM-HT-100458` | Eligible, larger site |
 | `TPM-HT-100903` | Eligible, smaller site (800 kVA) |
-| `TPM-HT-100772` | Verified, but uses ~8,500 units/month, below the plan's 10,000 minimum |
+| `TPM-HT-100772` | Verified, but uses ~8,250 kWh/month, below the plan's 10,000-unit minimum |
 | `TPM-HT-200115` | HT-II hotel; out of MVP scope, stopped at step 1 |
 
 ## The flow
@@ -73,7 +73,8 @@ src/lib/mock-ies/issuer.ts         mock Tata Power issuer: signs credentials wit
 src/lib/mock-ies/wallet.ts         mock consumer wallet (stands in for DigiLocker)
 src/lib/credentials.ts             credential format, canonical JSON, sign/verify helpers
 src/lib/verify.ts                  Neufin's 5 checks on each credential (pure function)
-src/lib/quote.ts                   the savings formula (pure function)
+src/lib/eligibility.ts             plan eligibility: tariff category + average monthly kWh (pure function)
+src/lib/quote.ts                   the savings formula, priced in kVAh (pure function)
 src/app/api/**/route.ts            one file per API endpoint
 src/lib/admin-detail.ts            one request's full chain: quote, consent, credentials, site
 src/app/page.tsx                   the 5 customer screens
@@ -85,7 +86,7 @@ tests/                             unit tests
 ### Mock IES: issuer → wallet → present → verify
 
 1. The **mock issuer** (Tata Power) signs two credentials with its Ed25519 **private** key:
-   an *Energy Passport* (connection, premise, meter, tariff category) and a *Meter Digest* (12 months of kVAh).
+   an *Energy Passport* (connection, premise, meter, tariff category) and a *Meter Digest* (12 months of kWh and kVAh).
 2. The **mock wallet** holds them. When the customer clicks Allow, it presents only what the consent scope covers.
 3. Neufin stores what was presented and, on screen 3, **verifies** each one with the issuer's **public** key
    (`src/lib/verify.ts`):
@@ -114,8 +115,14 @@ Estimated savings = 60% × (Tata Power base variable tariff − Neufin delivered
 | Tata Power HT-I base variable tariff, FY 2026-27 | ₹6.36/kVAh (₹5.67 energy + ₹0.69 wheeling) | MERC MYT Order, Case No. 210 of 2024 (TPC-D), Annexure 3 |
 | Neufin delivered price | ₹5.10/kVAh | **Illustrative assumption**, incl. assumed open-access costs; not a supplier-confirmed price |
 | Neufin supply share | 60% of annual consumption | **Assumption**, configurable in `src/lib/config.ts` |
-| Plan minimum | 10,000 units/month, read as kVAh | Neufin website: "Plans starting from just 10,000 units per month". **Assumption:** Tata Power bills HT consumers in kVAh, so a "unit" is taken as a kVAh and compared with the average of the 12 verified months |
+| Plan minimum | 10,000 kWh/month (average of the 12 verified months) | Neufin website: "Plans starting from just 10,000 units per month". **Assumption:** one unit = one kWh |
 | Annual kVAh | Sum of the 12 monthly records; exactly 12 months are required, otherwise no quote | Meter Digest (mock) |
+
+**kWh for eligibility, kVAh for pricing.** Neufin publishes a minimum of 10,000 electricity units per month; the
+prototype reads one unit as one kWh for plan eligibility (`src/lib/eligibility.ts`). Tata Power's HT-I tariff is
+charged per kVAh, so the quote stays in kVAh (`src/lib/quote.ts`). The synthetic Meter Digest carries both, with
+kWh derived from kVAh using an assumed average power factor of 0.97 (a synthetic-data assumption, not a universal
+figure). Both measurements are synthetic, and this payload is not a guarantee of what production IES data contains.
 
 **Scope: variable charges only** (energy + wheeling). The quote screen says so above the comparison; it is not a full
 electricity bill. Excluded from both sides, so they cancel: demand charges (₹400/kVA/month, assumed unchanged), time-of-day adjustments,

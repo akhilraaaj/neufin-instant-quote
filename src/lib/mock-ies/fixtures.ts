@@ -9,21 +9,27 @@ export type UtilityRecord = {
   contractDemandKva: number;
   meterId: string;
   registeredMobile: string;
-  months: { month: string; kvah: number; billedDemandKva: number }[];
+  months: { month: string; kwh: number; kvah: number; billedDemandKva: number }[];
 };
 
 const MONTHS = [
   "2025-12", "2026-01", "2026-02", "2026-03", "2026-04", "2026-05",
   "2026-06", "2026-07", "2026-08", "2026-09", "2026-10", "2026-11",
 ];
+// SYNTHETIC-DATA ASSUMPTION: an average power factor of 0.97, used only to derive each month's kWh
+// (real energy) from its kVAh (apparent energy). HT meters record both; this is not a universal figure.
+const ASSUMED_POWER_FACTOR = 0.97;
+
 // Gentle seasonal shape so the monthly chart isn't flat
 const SEASON = [0.94, 0.96, 0.97, 1.03, 1.08, 1.1, 1.0, 0.95, 0.96, 1.0, 1.02, 0.99];
 
 function history(avgKvah: number, contractKva: number) {
   return MONTHS.map((month, i) => {
+    const kvah = Math.round(avgKvah * SEASON[i]);
     return {
       month,
-      kvah: Math.round(avgKvah * SEASON[i]),
+      kwh: Math.round(kvah * ASSUMED_POWER_FACTOR),
+      kvah,
       billedDemandKva: Math.round(contractKva * (0.78 + 0.1 * SEASON[i] - 0.09)),
     };
   });

@@ -18,9 +18,9 @@ export const NEUFIN_PLAN = {
   supplyShare: 0.6,
   eligibleCategories: ["HT-I"],
   // Neufin's site: "Plans starting from just 10,000 units per month".
-  // ASSUMPTION: "units" read as kVAh, because Tata Power bills HT consumers in kVAh, so a unit on an
-  // HT bill is a kVAh. Compared against the average of the 12 verified monthly kVAh records.
-  minMonthlyUnits: 10_000, // kVAh / month
+  // ASSUMPTION: one unit = one kWh. Eligibility uses kWh; the tariff and savings use kVAh (how Tata
+  // Power bills HT). Compared against the average of the 12 verified monthly kWh readings.
+  minMonthlyKwh: 10_000, // kWh / month
 };
 
 export const CONSENT = {

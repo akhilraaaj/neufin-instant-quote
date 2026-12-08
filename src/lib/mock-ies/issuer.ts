@@ -60,8 +60,8 @@ export function issueCredentials(consumerNo: string, now = new Date()): SignedCr
       subject: rec.consumerNo,
       issuedAt: now.toISOString(),
       expiresAt: inDays(90),
-      // Mock assumption: 12 billing cycles of kVAh. Billed demand is a mock billing extension.
-      data: { meterId: rec.meterId, unit: "kVAh", months: rec.months },
+      // Mock assumption: 12 billing cycles of kWh and kVAh. Billed demand is a mock billing extension.
+      data: { meterId: rec.meterId, units: ["kWh", "kVAh"], months: rec.months },
     },
     issuerKeys().privateKey,
   );
