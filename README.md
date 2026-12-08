@@ -21,7 +21,7 @@ cp .env.example .env
 docker compose up -d          # starts Postgres on localhost:5432
 npm run db:setup              # creates the 6 tables
 npm run dev                   # http://localhost:3000
-npm test                      # 11 unit tests (quote math + credential checks)
+npm test                      # 12 unit tests (quote math + credential checks)
 ```
 
 Admin page: http://localhost:3000/admin
@@ -47,7 +47,7 @@ The mock OTP is **123456**.
 | --- | --- |
 | `TPM-HT-100231` | Eligible HT-I factory, full flow |
 | `TPM-HT-100458` | Eligible, larger site |
-| `TPM-HT-100903` | One month missing in the Meter Digest; quote annualises from 11 months |
+| `TPM-HT-100903` | Eligible, smaller site (800 kVA) |
 | `TPM-HT-100772` | Verified, but uses ~8,500 units/month, below the plan's 10,000 minimum |
 | `TPM-HT-200115` | HT-II hotel; out of MVP scope, stopped at step 1 |
 
@@ -55,12 +55,12 @@ The mock OTP is **123456**.
 
 | Screen | User clicks | Backend does | API |
 | --- | --- | --- | --- |
-| 1. Check your site | Continue, then Verify | Registry lookup, mock OTP ownership check, HT-I scope check, saves the site | `POST /api/lookup`, `POST /api/verify-otp` |
+| 1. Check your site | Continue (once to send the code, once to enter it) | Registry lookup, mock OTP ownership check, HT-I scope check, saves the site | `POST /api/lookup`, `POST /api/verify-otp` |
 | 2. Share your data | Allow / Deny | Saves consent (scope, purpose, 30-day expiry). On Allow, the mock wallet presents two signed credentials | `POST /api/consents` |
-| 3. Verify data | See my quote | Verifies every credential, stores 12 months of usage, checks plan eligibility, **calculates and saves the quote** | `POST /api/credentials/verify` |
+| 3. Verify data | See my quote | Nothing runs until the click. Then: verifies every credential, requires exactly 12 months, stores the usage, checks plan eligibility, **calculates and saves the quote** | `POST /api/credentials/verify` |
 | 4. Savings | Proceed with this plan | Shows the saved quote; creates **one** procurement request (the energy transaction) | `POST /api/transactions` |
-| 5. Done | (Send again, to test a retry) | Same reference returned; still one transaction | `POST /api/transactions` |
-| Admin | Revoke | Live counts from the database; revoking blocks later credential checks and new quotes | `GET /api/admin/metrics`, `POST /api/admin/consents/:id/revoke` |
+| 5. Done | Nothing required (a "Send again" button tests a retry; "Start a new quote" resets) | Same reference on retry, double click or page refresh; still one transaction. The flow is kept in `sessionStorage`, so a refresh reopens the same screen | `POST /api/transactions` |
+| Admin | Open a request, Revoke | Live counts from the database. Clicking a request opens its quote, consent, credentials and site. Revoking blocks later credential checks and new quotes | `GET /api/admin/metrics`, `GET /api/admin/transactions/:reference`, `POST /api/admin/consents/:id/revoke` |
 
 ## How the code is organised
 
@@ -75,8 +75,10 @@ src/lib/credentials.ts             credential format, canonical JSON, sign/verif
 src/lib/verify.ts                  Neufin's 5 checks on each credential (pure function)
 src/lib/quote.ts                   the savings formula (pure function)
 src/app/api/**/route.ts            one file per API endpoint
+src/lib/admin-detail.ts            one request's full chain: quote, consent, credentials, site
 src/app/page.tsx                   the 5 customer screens
 src/app/admin/page.tsx             Neufin's admin page
+src/components/                    sidebar, header, savings chart, admin detail panel, shadcn/ui primitives
 tests/                             unit tests
 ```
 
@@ -108,7 +110,7 @@ Estimated savings = 60% × (Tata Power base variable tariff − Neufin delivered
 | Neufin delivered price | ₹5.10/kVAh | **Illustrative assumption**, incl. assumed open-access costs; not a supplier-confirmed price |
 | Neufin supply share | 60% of annual consumption | **Assumption**, configurable in `src/lib/config.ts` |
 | Plan minimum | 10,000 units/month | Neufin website: "Plans starting from just 10,000 units per month" |
-| Annual kVAh | Sum of the 12 monthly records (annualised if months are missing) | Meter Digest (mock) |
+| Annual kVAh | Sum of the 12 monthly records; exactly 12 months are required, otherwise no quote | Meter Digest (mock) |
 
 Excluded from both sides, so they cancel: demand charges (₹400/kVA/month, assumed unchanged), time-of-day adjustments,
 FAC, bulk-consumption rebates, duty and taxes. Money is stored in paise as integers.
@@ -142,6 +144,10 @@ second insert (`23505`) and the API returns the row that won. Tested with 5 para
 
 Real IES/DigiLocker integration, other utilities and tariff categories, a full pricing engine across suppliers,
 contract signing, payments, production login, 15-minute interval data, production-grade retry infrastructure and monitoring.
+
+**Admin access.** `/admin` and its APIs have no login, and the request panel shows each site's contact email. That is
+acceptable for a prototype on synthetic data only; production would put admin behind Neufin staff sign-in with
+role-based access, and audit who viewed or revoked what.
 
 ## Screenshots
 
