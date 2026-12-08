@@ -5,3 +5,7 @@ next-env.d.ts
 *.tsbuildinfo
 .env*.local
 .neon
+
+# Local Claude Code agent files (not part of the app)
+.claude/
+skills-lock.json
