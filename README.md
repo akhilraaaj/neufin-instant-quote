@@ -2,9 +2,6 @@
 
 A working prototype for the Neufin Product Engineer case study.
 
-**Live demo:** https://neufin-instant-quote.vercel.app · try consumer number `TPM-HT-100231`, OTP `123456` ·
-admin at [/admin](https://neufin-instant-quote.vercel.app/admin)
-
 An energy manager at a Tata Power Mumbai HT-I industrial site shares **verified electricity credentials** through a consented
 India Energy Stack (IES) flow, gets an **indicative savings estimate** from their consumption history, and submits a
 **request to proceed** with a Neufin plan. That request is the **energy transaction** this MVP counts.
@@ -164,11 +161,3 @@ contract signing, payments, production login, 15-minute interval data, productio
 **Admin access.** `/admin` and its APIs have no login, and the request panel shows each site's contact email. That is
 acceptable for a prototype on synthetic data only; production would put admin behind Neufin staff sign-in with
 role-based access, and audit who viewed or revoked what.
-
-## Screenshots
-
-| | |
-| --- | --- |
-| ![Step 1](docs/screen-1.png) | ![Step 2](docs/screen-2.png) |
-| ![Step 3](docs/screen-3.png) | ![Step 4](docs/screen-4.png) |
-| ![Step 5](docs/screen-5.png) | ![Admin](docs/screen-admin.png) |
